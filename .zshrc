@@ -101,8 +101,8 @@ alias vim='nvim'
 alias t="tmux"
 
 #editor
-export EDITOR='/bin/vi'
-export VISUAL='/bin/vi'
+export EDITOR='nvim'
+export VISUAL='nvim'
 
 # Path Exports
 export PATH=$PATH:/usr/bin
@@ -112,6 +112,7 @@ export PATH=$PATH:$(go env GOPATH)/bin
 export PATH=$PATH:/home/stelios/.pyenv/versions/3.12.7/bin
 export PATH="$PATH:/opt/nvim-linux64/bin"
 export PATH="$PATH:~/.local/bin"
+export PATH="$PATH:~/.cargo/bin"
 
 #nvm
 export NVM_DIR="$HOME/.nvm"
@@ -128,3 +129,5 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+
+eval "$(zoxide init zsh)"
