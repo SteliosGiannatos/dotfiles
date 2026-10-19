@@ -159,3 +159,4 @@ alias t="tmux"
 
 eval "$(fzf --bash)"
 
+. "$HOME/.cargo/env"

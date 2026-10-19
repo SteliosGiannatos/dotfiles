@@ -38,6 +38,48 @@ return {
         })
         local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
 
+        -- FIX: replaces the default handler, applies cmp capabilities to every server
+        vim.lsp.config('*', {
+            capabilities = lsp_capabilities,
+        })
+
+        -- FIX: lua_ls config moved out of the handler, gopls settings removed from here
+        vim.lsp.config('lua_ls', {
+            settings = {
+                Lua = {
+                    runtime = {
+                        version = 'LuaJIT'
+                    },
+                    diagnostics = {
+                        globals = { 'vim' },
+                    },
+                    workspace = {
+                        library = {
+                            vim.env.VIMRUNTIME,
+                        }
+                    }
+                }
+            }
+        })
+
+        -- FIX: gopls gets its own config so the integration build tag actually reaches it
+        vim.lsp.config('gopls', {
+            settings = {
+                gopls = {
+                    buildFlags = { "-tags=integration" },
+                },
+            },
+        })
+
+        -- FIX: jsonls config moved out of the handler, same settings as before
+        vim.lsp.config('jsonls', {
+            settings = {
+                json = {
+                    maxItemsComputed = 1000000, -- Set your desired value here
+                },
+            },
+        })
+
         require('mason').setup({})
         require('mason-lspconfig').setup({
             ensure_installed = {
@@ -50,44 +92,9 @@ return {
                 "ts_ls",    -- typescript-language-server
                 "html",     -- html-language-server
             },
-            automatic_installation = true,
-            handlers = {
-                function(server_name)
-                    require('lspconfig')[server_name].setup({
-                        capabilities = lsp_capabilities,
-                    })
-                end,
-                lua_ls = function()
-                    require('lspconfig').lua_ls.setup({
-                        capabilities = lsp_capabilities,
-                        settings = {
-                            Lua = {
-                                runtime = {
-                                    version = 'LuaJIT'
-                                },
-                                diagnostics = {
-                                    globals = { 'vim' },
-                                },
-                                workspace = {
-                                    library = {
-                                        vim.env.VIMRUNTIME,
-                                    }
-                                }
-                            }
-                        }
-                    })
-                end,
-                jsonls = function()
-                    require('lspconfig').jsonls.setup({
-                        capabilities = lsp_capabilities,
-                        settings = {
-                            json = {
-                                maxItemsComputed = 1000000, -- Set your desired value here
-                            },
-                        },
-                    })
-                end,
-            }
+            -- FIX: automatic_installation and handlers were removed in mason-lspconfig v2,
+            -- automatic_enable calls vim.lsp.enable() on installed servers using the configs above
+            automatic_enable = true,
         })
 
         local cmp = require('cmp')
