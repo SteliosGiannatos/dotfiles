@@ -21,6 +21,8 @@ vim.opt.incsearch = true
 vim.opt.termguicolors = true
 
 vim.opt.scrolloff = 8
+-- always show the sign column so gitsigns/diagnostics don't shift the text
+vim.opt.signcolumn = "yes"
 
 vim.opt.updatetime = 50
 

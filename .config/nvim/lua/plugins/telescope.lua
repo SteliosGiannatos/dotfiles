@@ -33,5 +33,7 @@ return {
                 },
             },
         })
+        -- fzf-native was installed but never loaded; this makes sorting much faster
+        telescope.load_extension('fzf')
     end
 }

@@ -18,4 +18,7 @@ vim.opt.rtp:prepend(lazypath)
 require("remap")
 require("set")
 
-require("lazy").setup("plugins")
+require("lazy").setup("plugins", {
+    install = { colorscheme = { "catppuccin" } },
+    change_detection = { notify = false },
+})

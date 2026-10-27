@@ -11,26 +11,21 @@ The main Dependences are:
 - bat
 - fd
 
-`This Config Works well on systems that use bashrc with no extra configuration.`
+`The shell config targets zsh (plugins are managed by zinit and install themselves on first launch).`
 
 ## Installation
 
-```git
-git pull https://github.com/SteliosGiannatos/dotfiles
+```bash
+git clone https://github.com/SteliosGiannatos/dotfiles ~/dotfiles
+cd ~/dotfiles
 ```
 
 ```bash
-sudo apt install stow
+sudo dnf install stow zsh   # or: sudo apt install stow zsh
 ```
 
 ```bash
-sudo apt install zsh
-```
-
-```bash
-whoami
-which zsh
-chsh YOUR_USER
+chsh -s "$(which zsh)"
 ```
 
 - The rest of the Dependences

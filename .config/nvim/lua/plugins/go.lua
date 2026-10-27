@@ -1,32 +1,27 @@
 return {
     "crispgm/nvim-go",
+    dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
         require('go').setup({
             tags_name = 'json',
             tags_options = {}
         })
 
-        -- Add tags in both normal and visual mode
-        vim.keymap.set({ 'n', 'v' }, '<leader>gtt', function()
-            if vim.fn.mode() == 'v' then
-                -- For visual mode, apply the command to the selected range
-                vim.cmd("'<,'>GoAddTags json,xml,yaml,csv")
-            else
-                -- For normal mode, apply to the current line or file
-                vim.cmd("GoAddTags json,xml,yaml,csv")
+        -- Runs a tag command on the visual selection, or on the struct under the cursor in normal mode
+        local function tag_cmd(cmd)
+            return function()
+                local mode = vim.fn.mode()
+                if mode == 'v' or mode == 'V' or mode == '\22' then
+                    -- leave visual mode first so the '< and '> marks point at the current selection
+                    vim.cmd("normal! \27")
+                    vim.cmd("'<,'>" .. cmd)
+                else
+                    vim.cmd(cmd)
+                end
             end
-        end, { noremap = true, silent = true })
+        end
 
-        -- Clear tags in both normal and visual mode
-        vim.keymap.set({ 'n', 'v' }, '<leader>gtc', function()
-            if vim.fn.mode() == 'v' then
-                -- For visual mode, apply the command to the selected range
-                vim.cmd("'<,'>GoClearTags")
-            else
-                -- For normal mode, apply to the current line or file
-                vim.cmd("GoClearTags")
-            end
-        end, { noremap = true, silent = true })
+        vim.keymap.set({ 'n', 'v' }, '<leader>gtt', tag_cmd("GoAddTags json,xml,yaml,csv"), { silent = true })
+        vim.keymap.set({ 'n', 'v' }, '<leader>gtc', tag_cmd("GoClearTags"), { silent = true })
     end
 }
-

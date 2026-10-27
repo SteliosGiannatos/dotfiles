@@ -47,7 +47,6 @@ bindkey "^[[3;5~" kill-word
 HISTSIZE=10000
 HISTFILE=~/.zsh_history
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
 setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space
@@ -72,7 +71,7 @@ alias la='ls -A --color'
 alias l='ls -CF --color'
 
 #fzf Alias
-alias fzf='fzf --preview='\''cat {}'\'''
+alias fzf="fzf --preview='bat --color=always --style=numbers {}'"
 
 #ripgrep Alias
 alias grep='rg'
@@ -83,21 +82,19 @@ alias cat='bat'
 #nvim alias
 alias vim=nvim
 
-# Automatically activate virtual environment if found in the current directory
-if [ -d "./venv" ]; then
-    source "./venv/bin/activate"
-fi
-
-cd() {
-    builtin cd "$@" || return
+# Automatically activate a virtual environment when entering a directory that has one
+# (chpwd hook so it also works with z/zoxide, pushd, etc.)
+auto_venv() {
     if [ -d "$PWD/venv" ]; then
         source "$PWD/venv/bin/activate"
     elif [ -d "$PWD/.venv" ]; then
         source "$PWD/.venv/bin/activate"
     fi
 }
+autoload -U add-zsh-hook
+add-zsh-hook chpwd auto_venv
+auto_venv
 
-alias vim='nvim'
 alias t="tmux"
 
 #editor
@@ -105,14 +102,15 @@ export EDITOR='nvim'
 export VISUAL='nvim'
 
 # Path Exports
-export PATH=$PATH:/usr/bin
-export PATH="$HOME/.local/bin:$PATH"
-export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:$(go env GOPATH)/bin
-export PATH=$PATH:/home/stelios/.pyenv/versions/3.12.7/bin
-export PATH="$PATH:/opt/nvim-linux64/bin"
-export PATH="$PATH:~/.local/bin"
-export PATH="$PATH:~/.cargo/bin"
+# keep PATH entries unique (nested shells / tmux would otherwise duplicate them)
+typeset -U path PATH
+path=(
+    "$HOME/.local/bin"
+    $path
+    /usr/local/go/bin
+    "$HOME/go/bin"
+    "$HOME/.cargo/bin"
+)
 
 #nvm
 export NVM_DIR="$HOME/.nvm"

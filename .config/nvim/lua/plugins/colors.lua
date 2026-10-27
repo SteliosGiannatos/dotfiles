@@ -1,16 +1,16 @@
 function ColorMyPencils(color)
     color = color or "catppuccin-mocha"
     vim.cmd.colorscheme(color)
-    vim.cmd("highlight Normal guibg=NONE ctermbg=NONE")
-    vim.cmd("highlight NonText guibg=NONE ctermbg=NONE")
+    vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
+    vim.api.nvim_set_hl(0, "NonText", { bg = "none" })
 end
 
 return {
     "catppuccin/nvim",
-    as = "catppuccin",
+    name = "catppuccin",
+    lazy = false,
+    priority = 1000,
     config = function()
-        vim.cmd('colorscheme catppuccin')
-
         ColorMyPencils()
     end
 }

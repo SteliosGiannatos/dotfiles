@@ -1,11 +1,9 @@
 return {
-    'VonHeikemen/lsp-zero.nvim',
-    branch = 'v3.x',
+    'neovim/nvim-lspconfig',
     dependencies = {
         -- LSP Support
-        { 'neovim/nvim-lspconfig' },
-        { 'williamboman/mason.nvim' },
-        { 'williamboman/mason-lspconfig.nvim' },
+        { 'mason-org/mason.nvim' },
+        { 'mason-org/mason-lspconfig.nvim' },
 
         -- Autocompletion
         { 'hrsh7th/nvim-cmp' },
@@ -15,7 +13,7 @@ return {
         { 'saadparwaiz1/cmp_luasnip' },
 
         -- Snippets
-        { 'L3MON4D3/LuaSnip' },
+        { 'L3MON4D3/LuaSnip', build = 'make install_jsregexp' },
         { 'rafamadriz/friendly-snippets' },
     },
     config = function()
@@ -28,8 +26,8 @@ return {
                 vim.keymap.set('n', 'K', function() vim.lsp.buf.hover() end, opts)
                 vim.keymap.set('n', '<leader>vws', function() vim.lsp.buf.workspace_symbol() end, opts)
                 vim.keymap.set('n', '<leader>vd', function() vim.diagnostic.open_float() end, opts)
-                vim.keymap.set('n', '[d', function() vim.diagnostic.goto_next() end, opts)
-                vim.keymap.set('n', ']d', function() vim.diagnostic.goto_prev() end, opts)
+                vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+                vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
                 vim.keymap.set('n', '<leader>vca', function() vim.lsp.buf.code_action() end, opts)
                 vim.keymap.set('n', '<leader>vrr', function() vim.lsp.buf.references() end, opts)
                 vim.keymap.set('n', '<leader>vrn', function() vim.lsp.buf.rename() end, opts)
@@ -38,12 +36,11 @@ return {
         })
         local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
 
-        -- FIX: replaces the default handler, applies cmp capabilities to every server
+        -- applies cmp capabilities to every server
         vim.lsp.config('*', {
             capabilities = lsp_capabilities,
         })
 
-        -- FIX: lua_ls config moved out of the handler, gopls settings removed from here
         vim.lsp.config('lua_ls', {
             settings = {
                 Lua = {
@@ -62,7 +59,7 @@ return {
             }
         })
 
-        -- FIX: gopls gets its own config so the integration build tag actually reaches it
+        -- integration build tag so integration test files get analyzed
         vim.lsp.config('gopls', {
             settings = {
                 gopls = {
@@ -71,7 +68,6 @@ return {
             },
         })
 
-        -- FIX: jsonls config moved out of the handler, same settings as before
         vim.lsp.config('jsonls', {
             settings = {
                 json = {
@@ -92,13 +88,12 @@ return {
                 "ts_ls",    -- typescript-language-server
                 "html",     -- html-language-server
             },
-            -- FIX: automatic_installation and handlers were removed in mason-lspconfig v2,
-            -- automatic_enable calls vim.lsp.enable() on installed servers using the configs above
+            -- calls vim.lsp.enable() on installed servers using the configs above
             automatic_enable = true,
         })
 
         local cmp = require('cmp')
-        local luasnip = require("luasnip") -- Added for snippet filetype extension
+        local luasnip = require("luasnip")
         local cmp_select = { behavior = cmp.SelectBehavior.Select }
 
         -- Extend HTML snippets to JSX/TSX and docs
@@ -137,7 +132,7 @@ return {
             }),
             snippet = {
                 expand = function(args)
-                    require('luasnip').lsp_expand(args.body)
+                    luasnip.lsp_expand(args.body)
                 end,
             },
         })

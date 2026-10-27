@@ -1,5 +1,6 @@
 return {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
     lazy = false,
     build = ":TSUpdate",
     config = function()
@@ -7,8 +8,9 @@ return {
 
         -- install parsers
         require("nvim-treesitter").install {
-            "vimdoc", "javascript", "typescript", "c", "lua", "rust",
-            "jsdoc", "bash", "go", "gomod", "gosum",
+            "vimdoc", "vim", "query", "javascript", "typescript", "tsx", "c", "lua", "rust",
+            "jsdoc", "bash", "go", "gomod", "gosum", "python", "json", "html", "css",
+            "markdown", "markdown_inline",
         }
 
         -- enable highlighting for all filetypes with a parser
