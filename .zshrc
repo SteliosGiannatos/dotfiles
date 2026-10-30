@@ -10,8 +10,7 @@ fi
 # Source/Load zinit
 source "${ZINIT_HOME}/zinit.zsh"
 
-#zsh plugins
-zinit light zsh-users/zsh-syntax-highlighting
+#zsh plugins (zsh-syntax-highlighting is loaded at the very end)
 zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light Aloxaf/fzf-tab
@@ -184,3 +183,6 @@ esac
 # pnpm end
 
 eval "$(zoxide init zsh)"
+
+# must come after everything that defines widgets (fzf, edit-command-line, ...)
+zinit light zsh-users/zsh-syntax-highlighting

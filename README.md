@@ -26,7 +26,6 @@ Everything uses Catppuccin Mocha (Ghostty, tmux and Neovim), and the configs are
 | `.config/nvim/` | Neovim: lazy.nvim, LSP, Telescope, Harpoon, Oil, … |
 | `.config/starship.toml` | Starship prompt |
 | `.local/bin/fzf-preview` | Preview script for fzf / fzf-tab: folders, text (bat) and images |
-| `.config/kitty/` | Old Kitty config, kept for reference |
 | `.fonts/` | JetBrains Mono (NL), FiraCode Nerd Font, Intone Mono Nerd Font |
 | `.bashrc` | Fallback bash config |
 
@@ -96,6 +95,7 @@ Then in tmux:
 - Theme `dotfiles-catppuccin-mocha` is a copy kept in `.config/ghostty/themes/`.
   Ghostty versions spell built-in theme names differently (`Catppuccin Mocha` vs `catppuccin-mocha`), but every version checks `~/.config/ghostty/themes/` first, so one config works everywhere.
 - Font: JetBrains Mono NL 14. Background opacity 0.9; unfocused splits fade to 0.7.
+- A little window padding, and the mouse pointer hides while you type.
 - Shell integration is on for `title` and off for `sudo`.
 - `C-Enter` maximizes instead of going fullscreen. Real fullscreen (`F11`) loses the transparency on GNOME, and Ghostty has no setting for it.
 
@@ -105,6 +105,8 @@ Then in tmux:
 - Status bar on top: [catppuccin/tmux](https://github.com/catppuccin/tmux) v2.3.2, Mocha flavour, rounded window pills, with session on the left and folder + host on the right. The session pill turns red while the prefix is active.
 - Windows and panes start at 1, and windows renumber when one closes.
 - Mouse on, 50k lines of scrollback, vi keys in copy mode.
+- `escape-time 10` (0 can split escape sequences), `extended-keys on` (apps can tell `C-i`/`Tab` apart), `set-clipboard on` (nvim and SSH sessions can copy to the clipboard via OSC 52).
+- resurrect also restores what was on screen in each pane.
 - **Session picker** (`C-e w`): a centered floating popup listing every project collapsed. It supports vim-style scrolling, `=` to expand, and `r` to rename. See the [cheat sheet](#session-picker-c-e-w--c-e-s).
 - `allow-passthrough on` lets images (kitty graphics protocol) reach Ghostty from inside tmux.
 - Plugins: tpm, tmux-resurrect, tmux-continuum (auto-save, restores on start), tmux-yank, catppuccin.
@@ -134,11 +136,12 @@ Then in tmux:
 - Completion: nvim-cmp + LuaSnip + friendly-snippets.
 - **Images:** snacks.nvim's image module draws real images, both when you open an image file (or press Enter on one in Oil) and in Telescope's preview.
 - Also: Telescope (+ fzf-native), Harpoon 2, Oil (replaces netrw, deletes to trash), Fugitive, Gitsigns, Undotree, Treesitter + context, nvim-go (struct tags), indent guides, auto-pairs, autoread, log highlighting, lualine.
+- Treesitter handles highlighting **and** indentation (auto-indent on Enter/`o`/`=`) for every language with a parser.
 - Editing: 4-space indent, relative numbers, no wrap, persistent undo in `~/.vim/undodir`, a column marker at 80, `scrolloff` 8.
 
 ### Starship
 
-The prompt lives in `.config/starship.toml`: OS icon, user, path, git branch, language versions and time, drawn as a coloured powerline.
+The prompt lives in `.config/starship.toml`: OS icon, user, path, git branch, language versions (Python also shows the active venv), docker context and time, drawn as a coloured powerline.
 
 ---
 
@@ -339,9 +342,9 @@ Leader: **Space**
 
 | Key | Action |
 | --- | --- |
-| `<leader>pv` | Open Oil (file explorer) in the current file's directory |
+| `-` / `<leader>pv` | Open Oil (file explorer) in the current file's directory |
 | `<leader>pf` | Telescope: find files (includes hidden, skips `.git`; images preview as images) |
-| `C-p` | Telescope: git files |
+| `C-p` | Telescope: git files (all files when not in a repo) |
 | `<leader>ps` | Telescope: grep for a string (prompts `Grep >`) |
 | `<leader>vh` | Telescope: help tags |
 | `<leader>a` | Harpoon: add file |
@@ -377,7 +380,7 @@ Inside Telescope: `C-n`/`C-p` move, `C-x`/`C-v`/`C-t` open in split/vsplit/tab, 
 | `<leader>vrn` | Rename symbol |
 | `<leader>vca` | Code action |
 | `<leader>vd` | Show the diagnostic in a float |
-| `[d` / `]d` | Next / previous diagnostic |
+| `]d` / `[d` | Next / previous diagnostic |
 | `<leader>vws` | Workspace symbol search |
 | `C-s` (insert) | Signature help |
 
@@ -410,7 +413,7 @@ Inside Telescope: `C-n`/`C-p` move, `C-x`/`C-v`/`C-t` open in split/vsplit/tab, 
 | --- | --- |
 | `<leader>rp` | Save and run the current file with `python` |
 | `<leader>k` / `<leader>j` | Next / previous location-list item |
-| `:cnext` / `:cprev` | Next / previous quickfix item (`C-k`/`C-j` are used by Harpoon) |
+| `]q` / `[q` | Next / previous quickfix item (e.g. after `C-q` in Telescope) |
 
 ### Ghostty
 

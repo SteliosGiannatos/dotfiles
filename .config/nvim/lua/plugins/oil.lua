@@ -2,6 +2,9 @@ return {
     'stevearc/oil.nvim',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     lazy = false, -- needed so `nvim .` opens oil instead of netrw
+    keys = {
+        { "-", "<CMD>Oil<CR>", desc = "Open parent directory" },
+    },
     ---@module 'oil'
     ---@type oil.SetupOpts
     opts = {

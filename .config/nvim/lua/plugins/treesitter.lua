@@ -13,10 +13,12 @@ return {
             "markdown", "markdown_inline",
         }
 
-        -- enable highlighting for all filetypes with a parser
+        -- enable highlighting and indentation for all filetypes with a parser
         vim.api.nvim_create_autocmd("FileType", {
             callback = function()
-                pcall(vim.treesitter.start)
+                if pcall(vim.treesitter.start) then
+                    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end
             end,
         })
     end,
