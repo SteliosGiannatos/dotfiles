@@ -42,13 +42,26 @@ bindkey "^[[1;3C" forward-word
 bindkey "^[[1;3D" backward-word
 bindkey "^H" backward-kill-word
 bindkey "^[[3;5~" kill-word
+# up/down search history for what's already typed (normal and application cursor mode)
+bindkey "^[[A" history-search-backward
+bindkey "^[[B" history-search-forward
+bindkey "^[OA" history-search-backward
+bindkey "^[OB" history-search-forward
+# C-x C-e opens the current command in $EDITOR
+autoload -U edit-command-line
+zle -N edit-command-line
+bindkey '^x^e' edit-command-line
+
+# allow `# comments` in pasted commands
+setopt interactive_comments
 
 # History
-HISTSIZE=10000
+HISTSIZE=50000
 HISTFILE=~/.zsh_history
 SAVEHIST=$HISTSIZE
 setopt appendhistory
 setopt sharehistory
+setopt extended_history
 setopt hist_ignore_space
 setopt hist_ignore_all_dups
 setopt hist_save_no_dups
@@ -59,7 +72,24 @@ setopt hist_find_no_dups
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+# preview files, folders and images for every completion (non-files show nothing)
+zstyle ':fzf-tab:complete:*' fzf-preview 'fzf-preview $realpath'
+
+# fzf: catppuccin mocha colors (transparent bg), file/folder/image preview on everything
+export FZF_DEFAULT_OPTS=" \
+--color=bg+:#313244,bg:-1,spinner:#f5e0dc,hl:#f38ba8 \
+--color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+--color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 \
+--color=selected-bg:#45475a,border:#6c7086,label:#cdd6f4 \
+--preview 'fzf-preview {}'"
+# history search has nothing to preview
+export FZF_CTRL_R_OPTS="--preview-window hidden"
+if command -v fd >/dev/null; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git'
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+fi
 
 # install starship
 eval "$(starship init zsh)"
@@ -70,25 +100,50 @@ alias ll='ls -alF --color'
 alias la='ls -A --color'
 alias l='ls -CF --color'
 
-#fzf Alias
-alias fzf="fzf --preview='bat --color=always --style=numbers {}'"
-
-#ripgrep Alias
-alias grep='rg'
-
-#bat Alias
+#bat Alias (theme matches the rest of the setup; also used by fzf previews)
+export BAT_THEME='Catppuccin Mocha'
 alias cat='bat'
 
 #nvim alias
 alias vim=nvim
 
-# Automatically activate a virtual environment when entering a directory that has one
+# show images in the terminal (kitty graphics protocol; works inside tmux too)
+img() {
+    if command -v kitten >/dev/null; then
+        kitten icat ${TMUX:+--unicode-placeholder} "$@"
+    elif command -v chafa >/dev/null; then
+        chafa "$@"
+    else
+        echo "img: install kitty-kitten (or chafa)" >&2
+        return 1
+    fi
+}
+
+# Activate the nearest venv/.venv (this folder or a parent) on cd, and deactivate it
+# when leaving the project. Venvs activated by hand are left alone.
 # (chpwd hook so it also works with z/zoxide, pushd, etc.)
 auto_venv() {
-    if [ -d "$PWD/venv" ]; then
-        source "$PWD/venv/bin/activate"
-    elif [ -d "$PWD/.venv" ]; then
-        source "$PWD/.venv/bin/activate"
+    local dir=$PWD venv=
+    while [[ -n $dir ]]; do
+        if [[ -f $dir/.venv/bin/activate ]]; then venv=$dir/.venv; break; fi
+        if [[ -f $dir/venv/bin/activate ]]; then venv=$dir/venv; break; fi
+        [[ $dir == / ]] && break
+        dir=${dir:h}
+    done
+
+    # a venv activated by hand: leave it alone
+    [[ -n $VIRTUAL_ENV && $VIRTUAL_ENV != "$_AUTO_VENV_ENV" ]] && return
+    # still inside the same project
+    [[ $venv == "$_AUTO_VENV" ]] && return
+
+    if [[ -n $VIRTUAL_ENV ]] && typeset -f deactivate >/dev/null; then
+        deactivate
+    fi
+    unset _AUTO_VENV _AUTO_VENV_ENV
+    if [[ -n $venv ]]; then
+        source "$venv/bin/activate"
+        _AUTO_VENV=$venv
+        _AUTO_VENV_ENV=$VIRTUAL_ENV
     fi
 }
 autoload -U add-zsh-hook
@@ -121,7 +176,7 @@ export NVM_DIR="$HOME/.nvm"
 eval "$(fzf --zsh)"
 
 # pnpm
-export PNPM_HOME="/home/stelios/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;

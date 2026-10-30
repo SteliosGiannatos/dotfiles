@@ -1,4 +1,5 @@
-theme = Catppuccin Mocha
+# vendored in themes/ so the name works across ghostty versions
+theme = dotfiles-catppuccin-mocha
 keybind = ctrl+shift+w=close_window
 keybind = ctrl+shift+up=goto_split:top
 keybind = ctrl+shift+down=goto_split:bottom
@@ -15,3 +16,9 @@ unfocused-split-opacity = 0.7
 
 shell-integration-features = no-sudo,title
 link-url = true
+
+# GNOME draws fullscreen windows opaque, so C-Enter maximizes (titlebar hidden) to keep
+# the transparency; real fullscreen is on F11
+keybind = ctrl+enter=toggle_maximize
+keybind = f11=toggle_fullscreen
+gtk-titlebar-hide-when-maximized = true

@@ -23,9 +23,20 @@ return {
         table.insert(vimgrepArguments, "--glob")
         table.insert(vimgrepArguments, "!**/.git/*")
 
+        local previewers = require("telescope.previewers")
+
         telescope.setup({
             defaults = {
                 vimgrep_arguments = vimgrepArguments,
+                -- render images in the preview with snacks.image, text as usual
+                buffer_previewer_maker = function(filepath, bufnr, opts)
+                    local ok, snacks = pcall(require, "snacks")
+                    if ok and snacks.image and snacks.image.supports_file(filepath) then
+                        snacks.image.buf.attach(bufnr, { src = filepath })
+                        return
+                    end
+                    previewers.buffer_previewer_maker(filepath, bufnr, opts)
+                end,
             },
             pickers = {
                 find_files = {

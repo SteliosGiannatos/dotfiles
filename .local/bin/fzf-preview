@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Preview for fzf / fzf-tab: folders, images and text files.
+# Images are drawn with the kitty graphics protocol (Ghostty supports it, and it
+# works inside tmux with allow-passthrough), falling back to chafa block art.
+#
+# Usage: fzf-preview <path>   (size comes from FZF_PREVIEW_COLUMNS/LINES)
+
+file=${1/#\~\//$HOME/}
+
+if [[ -d $file ]]; then
+    ls -A --color=always --group-directories-first "$file"
+    exit
+fi
+
+# not a path (e.g. `git branch | fzf`): show nothing
+[[ -n $file && -e $file ]] || exit 0
+
+cols=${FZF_PREVIEW_COLUMNS:-$(tput cols)}
+lines=${FZF_PREVIEW_LINES:-$(tput lines)}
+mime=$(file --brief --dereference --mime-type -- "$file")
+
+if [[ $mime == image/* ]]; then
+    # leave a line free so fzf doesn't scroll the image away
+    dim=${cols}x$((lines - 1))
+    if command -v kitten >/dev/null && [[ -n $GHOSTTY_RESOURCES_DIR || -n $KITTY_WINDOW_ID ]]; then
+        # unicode placeholders keep the image inside the preview window (and inside tmux).
+        # the last line is a bare reset code that confuses fzf, so fold it into the previous one
+        kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no \
+            --place="${dim}@0x0" -- "$file" | sed '$d' | sed $'$s/$/\e[m/'
+    elif command -v chafa >/dev/null; then
+        chafa --format=symbols --size="$dim" -- "$file"
+        echo
+    else
+        file --brief -- "$file"
+    fi
+    exit
+fi
+
+if [[ $mime == text/* || $mime == application/json || $mime == inode/x-empty || $mime == application/javascript ]]; then
+    bat --color=always --style=numbers --line-range=:500 -- "$file"
+else
+    file --brief -- "$file"
+fi
