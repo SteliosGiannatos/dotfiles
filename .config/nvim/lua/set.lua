@@ -27,3 +27,15 @@ vim.opt.signcolumn = "yes"
 vim.opt.updatetime = 50
 
 vim.opt.colorcolumn = "80"
+
+-- reload files changed outside nvim (git checkout, formatters, logs) when you come back
+-- to nvim, switch buffers or pause typing; replaces the vim-autoread plugin
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
+    group = vim.api.nvim_create_augroup("user_autoread", { clear = true }),
+    callback = function()
+        if vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
+            vim.cmd("silent! checktime")
+        end
+    end,
+})

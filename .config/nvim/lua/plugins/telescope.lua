@@ -6,17 +6,20 @@ return {
         -- optional but recommended
         { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
     },
-    config = function()
-        local builtin = require('telescope.builtin')
-        vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
+    cmd = "Telescope",
+    keys = {
+        { '<leader>pf', function() require('telescope.builtin').find_files() end, desc = "Find files" },
         -- git files inside a repo, all files outside one
-        vim.keymap.set('n', '<c-p>', function()
+        { '<C-p>', function()
+            local builtin = require('telescope.builtin')
             if not pcall(builtin.git_files) then builtin.find_files() end
-        end, {})
-        vim.keymap.set('n', '<leader>ps', function()
-            builtin.grep_string({ search = vim.fn.input("Grep > ") });
-        end)
-        vim.keymap.set('n', '<leader>vh', builtin.help_tags, {})
+        end, desc = "Git files" },
+        { '<leader>ps', function()
+            require('telescope.builtin').grep_string({ search = vim.fn.input("Grep > ") })
+        end, desc = "Grep" },
+        { '<leader>vh', function() require('telescope.builtin').help_tags() end, desc = "Help tags" },
+    },
+    config = function()
         local telescope = require("telescope")
         local telescopeConfig = require("telescope.config")
 

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Mason installs Node-based tools (LSPs, prettier, ...) by running `npm`.
+# lsp.lua points Mason's `npm` at this script, which does the same with pnpm,
+# so every server shares pnpm's store instead of each getting its own copy.
+# Anything this script doesn't recognise goes to the real npm.
+set -euo pipefail
+
+if ! command -v pnpm >/dev/null; then
+    exec npm "$@"
+fi
+
+case "${1:-}" in
+    init)
+        # npm init --yes --scope=mason
+        [[ -f package.json ]] || pnpm init >/dev/null
+        ;;
+    version)
+        # npm version --json: Mason only reads the "npm" field
+        printf '{"npm":"%s"}\n' "$(pnpm --version)"
+        ;;
+    install)
+        shift
+        # real links in node_modules/.bin (not wrapper scripts): Mason links those into
+        # its own bin/ folder, and pnpm's wrappers break when run from somewhere else
+        exec pnpm add --config.prefer-symlinked-executables=true "$@"
+        ;;
+    uninstall)
+        shift
+        exec pnpm remove "$@"
+        ;;
+    *)
+        exec npm "$@"
+        ;;
+esac

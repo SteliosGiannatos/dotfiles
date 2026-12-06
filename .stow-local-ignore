@@ -1,0 +1,12 @@
+# files that stay in the repo and are not linked into $HOME
+# (this list replaces stow's built-in one, so the defaults are repeated here)
+\.git
+\.gitignore
+\.gitmodules
+\.stow-local-ignore
+^/README.*
+^/LICENSE.*
+^/install\.sh
+\.uuid
+.+~
+\#.*\#

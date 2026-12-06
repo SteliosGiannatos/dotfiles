@@ -1,7 +1,8 @@
 return {
     'lewis6991/gitsigns.nvim',
-    config = function()
-        require('gitsigns').setup()
-        vim.keymap.set("n","<leader>pg",":Gitsigns preview_hunk<CR>",{})
-    end
+    event = { "BufReadPre", "BufNewFile" },
+    keys = {
+        { "<leader>pg", "<cmd>Gitsigns preview_hunk<CR>", desc = "Preview git hunk" },
+    },
+    opts = {},
 }

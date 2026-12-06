@@ -28,8 +28,13 @@ Everything uses Catppuccin Mocha (Ghostty, tmux and Neovim), and the configs are
 | `.local/bin/fzf-preview` | Preview script for fzf / fzf-tab: folders, text (bat) and images |
 | `.fonts/` | JetBrains Mono (NL), FiraCode Nerd Font, Intone Mono Nerd Font |
 | `.bashrc` | Fallback bash config |
+| `.config/git/config` | Shared git settings (see [Git](#git)) |
+| `install.sh` | One-shot setup for Fedora (see [Installation](#installation)) |
+| `.stow-local-ignore` | Files `stow` must not link into `$HOME` |
 
 ## Dependencies
+
+`install.sh` installs all of these except Ghostty.
 
 - [Ghostty](https://ghostty.org)
 - [tmux](https://github.com/tmux/tmux) **3.8+** (the session picker uses floating panes and `tree-mode-*` options)
@@ -51,48 +56,39 @@ zinit installs the zsh plugins on first launch, and lazy.nvim installs the Neovi
 
 ## Installation
 
+On Fedora, one script does everything:
+
 ```bash
 git clone https://github.com/SteliosGiannatos/dotfiles ~/dotfiles
-cd ~/dotfiles
+cd ~/dotfiles && ./install.sh
 ```
+
+It enables the COPR repos for Neovim nightly and Starship, installs the packages, links everything into `$HOME` with `stow`, refreshes the font cache, installs the tmux and Neovim plugins (Neovim at the versions in `lazy-lock.json`) and makes zsh your login shell. Run it again any time: it skips what's already done. zsh plugins install themselves the first time you open a shell.
+
+Ghostty is not installed by the script. Install it yourself.
+
+If `stow` complains about existing files, move the originals out of the way (for example an existing `~/.zshrc`) and run it again. Files that stay in the repo only (`README.md`, `install.sh`) are listed in `.stow-local-ignore`.
+
+**Git:** shared settings live in `.config/git/config`. Your name and email stay in `~/.gitconfig` on each machine, which git reads too:
 
 ```bash
-sudo dnf install stow zsh   # or: sudo apt install stow zsh
-sudo dnf install fzf ripgrep bat fd-find zoxide chafa kitty-kitten ImageMagick wl-clipboard
-chsh -s "$(which zsh)"
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 ```
-
-Install the rest of the [dependencies](#dependencies), then link everything into `$HOME`:
-
-```bash
-stow .
-```
-
-Install the tmux plugin manager, then start tmux and press `C-e I` (prefix + capital I) to install the plugins:
-
-```bash
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-```
-
-If `stow` complains about existing files, move the originals out of the way (for example an existing `~/.zshrc`) and run it again.
 
 ## Updating another machine
 
 ```bash
-cd ~/dotfiles && git pull
-stow .                 # links any new files/folders (e.g. ghostty/themes)
+cd ~/dotfiles && git pull && ./install.sh
 ```
 
-Then in tmux:
-
-- Press `C-e U` to update the plugins, or `C-e I` after a plugin's version tag changed.
-- If the status bar looks wrong after a plugin upgrade, restart tmux with `tmux kill-server`. resurrect/continuum brings your sessions back.
+If tmux is running, restart it with `tmux kill-server` so it loads the new config. resurrect/continuum brings your sessions back.
 
 ## Tool notes
 
 ### Ghostty
 
-- Theme `dotfiles-catppuccin-mocha` is a copy kept in `.config/ghostty/themes/`.
+- Theme `Catppuccin Mocha` is a copy kept in `.config/ghostty/themes/` under that exact name. Keep the name: it is what the config asks for.
   Ghostty versions spell built-in theme names differently (`Catppuccin Mocha` vs `catppuccin-mocha`), but every version checks `~/.config/ghostty/themes/` first, so one config works everywhere.
 - Font: JetBrains Mono NL 14. Background opacity 0.9; unfocused splits fade to 0.7.
 - A little window padding, and the mouse pointer hides while you type.
@@ -131,11 +127,14 @@ Then in tmux:
 ### Neovim
 
 - Plugin manager: lazy.nvim. Colourscheme: catppuccin-mocha with a transparent background.
-- LSP via mason + mason-lspconfig, auto-installed: `bashls gopls jsonls lua_ls marksman pyright ts_ls html`.
+- **Everything is lazy loaded:** only the colourscheme, Oil (so `nvim .` works), Treesitter and snacks (images) load at startup, about 16 ms. Every other plugin loads on its key, command, file type or event: LSP and completion on the first file you open, Telescope on `C-p`, Harpoon on its keys, lualine just after the UI draws. Unused built-in plugins (netrw, gzip, tar/zip, tohtml, tutor) are disabled. `:Lazy profile` shows the timings.
+- LSP via mason + mason-lspconfig, auto-installed: `bashls gopls jsonls lua_ls marksman pyright ruff ts_ls eslint html yamlls dockerls docker_compose_language_service`.
   `gopls` builds with `-tags=integration` so integration tests get analyzed.
+- **Mason installs Node-based servers with pnpm.** Mason only knows `npm`, so `lsp.lua` points it at `.config/nvim/bin/mason-npm`, which translates to `pnpm add`/`pnpm remove`. Without pnpm it falls back to npm. Existing servers switch over when reinstalled (`:MasonInstall --force <name>`).
 - Completion: nvim-cmp + LuaSnip + friendly-snippets.
 - **Images:** snacks.nvim's image module draws real images, both when you open an image file (or press Enter on one in Oil) and in Telescope's preview.
-- Also: Telescope (+ fzf-native), Harpoon 2, Oil (replaces netrw, deletes to trash), Fugitive, Gitsigns, Undotree, Treesitter + context, nvim-go (struct tags), indent guides, auto-pairs, autoread, log highlighting, lualine.
+- Also: Telescope (+ fzf-native), Harpoon 2, Oil (replaces netrw, deletes to trash), Fugitive, Gitsigns, Undotree, Treesitter + context, nvim-go (struct tags), indent guides, auto-pairs, log highlighting, lualine.
+- Files changed outside nvim (git checkout, formatters) reload by themselves when you switch back, change buffer or pause (built-in `autoread`; buffers with unsaved changes are left alone).
 - Treesitter handles highlighting **and** indentation (auto-indent on Enter/`o`/`=`) for every language with a parser.
 - Editing: 4-space indent, relative numbers, no wrap, persistent undo in `~/.vim/undodir`, a column marker at 80, `scrolloff` 8.
 
@@ -144,6 +143,19 @@ Then in tmux:
 The prompt lives in `.config/starship.toml`: OS icon, user, path, git branch, language versions (Python also shows the active venv), docker context and time, drawn as a coloured powerline.
 
 ---
+
+### Git
+
+Shared settings are in `.config/git/config`. Name and email are per machine in `~/.gitconfig`, which overrides the shared file.
+
+- `git pull` **rebases** your local commits on top of the remote instead of making "Merge branch…" commits, and stashes uncommitted changes around it.
+- `git push` on a new branch sets its upstream by itself; no `--set-upstream` needed.
+- `git fetch`/`pull` drop local copies of branches deleted on the remote.
+- Conflicts show the original code between `|||||||` and `=======` (zdiff3), and git remembers how you resolved a conflict and reuses it (rerere).
+- Diffs use the histogram algorithm, and moved lines are coloured differently from real changes.
+- `git commit` shows the diff under the message while you write it.
+- `git branch` lists the most recently used branches first.
+- New repos start on `main`. A typo like `git stauts` offers to run the right command.
 
 ## Cheat sheet
 
@@ -201,14 +213,15 @@ In tmux, `C-e x` means press the prefix `C-e`, let go, then press `x`.
 | `Tab` / `S-Tab` (in the menu) | Next / previous candidate |
 | `F1` / `F2` | Switch between completion groups |
 
-#### Navigation (zoxide)
+#### Navigation (zoxide is `cd`)
+
+Normal paths work as always (`cd ..`, `cd -`, `cd ~/x`). Anything else is matched against folders you've visited.
 
 | Command | Action |
 | --- | --- |
-| `z foo` | Jump to the most-used directory matching `foo` |
-| `z foo bar` | Match both words |
-| `zi` | Pick interactively with fzf |
-| `z -` | Previous directory |
+| `cd foo` | Jump to the most-used directory matching `foo` |
+| `cd foo bar` | Match both words |
+| `cdi` | Pick interactively with fzf |
 
 #### Aliases
 
@@ -250,6 +263,7 @@ Prefix: **`C-e`**
 | `C-e w` | **Project picker:** all sessions, collapsed |
 | `C-e s` | Picker with each session expanded to show its windows |
 | `C-e $` | Rename the current session |
+| `C-e .` | Make the current folder the session's folder: new windows and splits open there |
 | `C-e (` / `C-e )` | Previous / next session |
 | `C-e L` | Last session |
 | `C-e d` | Detach |
@@ -267,7 +281,7 @@ Prefix: **`C-e`**
 | `-` | Collapse |
 | `M-+` / `M--` | Expand / collapse everything |
 | `Enter` | Switch to it |
-| `r` | Rename the selected session (prompt at the bottom) |
+| `M-r` | Rename the selected session (prompt at the bottom) |
 | `0`–`9`, `M-a`… | Jump straight to the item with that label |
 | `C-s` / `n` / `N` | Search by name / next / previous |
 | `f` / `c` | Filter with a format / clear the filter |
@@ -281,7 +295,7 @@ Prefix: **`C-e`**
 
 | Key | Action |
 | --- | --- |
-| `C-e c` | New window |
+| `C-e c` | New window (in the current folder) |
 | `C-e ,` | Rename window |
 | `C-e 1`…`9` | Go to window N |
 | `C-e n` / `C-e p` | Next / previous window |
@@ -292,8 +306,8 @@ Prefix: **`C-e`**
 
 | Key | Action |
 | --- | --- |
-| `C-e %` | Split left/right |
-| `C-e "` | Split top/bottom |
+| `C-e %` | Split left/right (in the current folder) |
+| `C-e "` | Split top/bottom (in the current folder) |
 | `C-e *` | New **floating** pane (tmux 3.8) |
 | `C-e h` `j` `k` `l` | Move to the pane left / down / up / right |
 | `C-e ←↑↓→` | Same, with arrows |
@@ -444,12 +458,14 @@ Run `ghostty +list-keybinds` to see every binding.
 
 ## Troubleshooting
 
-**Ghostty says the theme can't be found.** Run `stow .` again so `~/.config/ghostty/themes` gets linked.
+**Ghostty says the theme can't be found.** Run `./install.sh` (or `stow .`) so `~/.config/ghostty/themes` gets linked. The copy there must be named exactly `Catppuccin Mocha`.
 
 **tmux status bar looks broken (square pills, odd colours, underlined window).**
 1. Check `tmux -V` is 3.8+ and the plugin is v2.3.2: `git -C ~/.tmux/plugins/tmux describe --tags`.
 2. If it's older, delete `~/.tmux/plugins/tmux` and press `C-e I`.
 3. Restart with `tmux kill-server`. Catppuccin only sets options that aren't set yet, so leftovers from an old version survive `C-e r`.
+
+**`git pull` stops with a conflict.** Pull rebases, so fix the files, `git add` them, then `git rebase --continue`. `git rebase --abort` puts everything back the way it was before the pull.
 
 **Images don't show (in `img`, fzf or Telescope).** Check `kitten` is installed (`kitty-kitten`) and `tmux show -g allow-passthrough` is `on`. Outside Ghostty/kitty, fzf falls back to chafa block art.
 

@@ -19,6 +19,23 @@ require("remap")
 require("set")
 
 require("lazy").setup("plugins", {
+    -- every plugin spec says when it loads (keys/cmd/ft/event); plugins without one load at startup
     install = { colorscheme = { "catppuccin" } },
     change_detection = { notify = false },
+    -- no plugin here needs luarocks; this silences the checkhealth error
+    rocks = { enabled = false },
+    performance = {
+        rtp = {
+            -- built-in plugins that are never used here
+            disabled_plugins = {
+                "gzip",         -- editing .gz files
+                "tarPlugin",    -- browsing .tar files
+                "zipPlugin",    -- browsing .zip files
+                "netrwPlugin",  -- file explorer: oil replaces it
+                "tohtml",       -- :TOhtml
+                "tutor",        -- :Tutor
+                "rplugin",      -- legacy remote plugins (python/node hosts)
+            },
+        },
+    },
 })

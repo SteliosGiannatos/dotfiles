@@ -1,6 +1,7 @@
 return {
     "crispgm/nvim-go",
     dependencies = { "nvim-lua/plenary.nvim" },
+    ft = { "go", "gomod" },
     config = function()
         require('go').setup({
             tags_name = 'json',

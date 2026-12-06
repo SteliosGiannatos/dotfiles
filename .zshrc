@@ -182,7 +182,8 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-eval "$(zoxide init zsh)"
+# zoxide replaces cd: `cd dotf` jumps to ~/dotfiles from anywhere, `cdi` picks from a list
+eval "$(zoxide init zsh --cmd cd)"
 
 # must come after everything that defines widgets (fzf, edit-command-line, ...)
 zinit light zsh-users/zsh-syntax-highlighting

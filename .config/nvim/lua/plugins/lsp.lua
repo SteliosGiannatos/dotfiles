@@ -1,5 +1,23 @@
 return {
+  {
+    'mason-org/mason.nvim',
+    cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate", "MasonLog" },
+    opts = {},
+    config = function(_, opts)
+        -- install Node-based tools with pnpm: Mason runs `npm`, so point that at a
+        -- script that translates to pnpm (bin/mason-npm)
+        local npm_shim = vim.fn.stdpath("config") .. "/bin/mason-npm"
+        if vim.fn.executable("pnpm") == 1 and vim.fn.executable(npm_shim) == 1 then
+            local spawn = require("mason-core.spawn")
+            rawset(spawn, "npm", function(args) return spawn[npm_shim](args) end)
+        end
+        require('mason').setup(opts)
+    end,
+  },
+  {
     'neovim/nvim-lspconfig',
+    -- first file opened/created (or typing in an empty buffer) loads LSP + completion
+    event = { "BufReadPre", "BufNewFile", "InsertEnter" },
     dependencies = {
         -- LSP Support
         { 'mason-org/mason.nvim' },
@@ -76,7 +94,6 @@ return {
             },
         })
 
-        require('mason').setup({})
         require('mason-lspconfig').setup({
             ensure_installed = {
                 "bashls",   -- bash-language-server
@@ -87,6 +104,11 @@ return {
                 "pyright",  -- Python
                 "ts_ls",    -- typescript-language-server
                 "html",     -- html-language-server
+                "eslint",   -- eslint diagnostics/fixes for JS/TS
+                "ruff",     -- Python lint/format (alongside pyright)
+                "yamlls",   -- YAML
+                "dockerls", -- Dockerfile
+                "docker_compose_language_service", -- docker-compose.yml
             },
             -- calls vim.lsp.enable() on installed servers using the configs above
             automatic_enable = true,
@@ -137,4 +159,5 @@ return {
             },
         })
     end
+  },
 }
