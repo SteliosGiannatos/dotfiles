@@ -19,7 +19,8 @@ sudo dnf install -y \
     zsh tmux neovim starship git stow curl unzip \
     fzf fd-find ripgrep bat zoxide \
     chafa kitty-kitten ImageMagick wl-clipboard \
-    nodejs make gcc
+    nodejs make gcc \
+    qview
 
 # pnpm: Mason installs Node-based language servers with it (see .config/nvim/bin/mason-npm)
 if ! command -v pnpm >/dev/null; then
@@ -42,6 +43,14 @@ fi
 
 step "Installing Neovim plugins (versions from lazy-lock.json)"
 nvim --headless "+Lazy! restore" +qa
+
+step "Making qView the default image viewer"
+QVIEW=com.interversehq.qView.desktop
+# every image type qView says it can open (from its .desktop file)
+for mime in $(grep -h '^MimeType=' "/usr/share/applications/$QVIEW" | cut -d= -f2 | tr ';' ' '); do
+    xdg-mime default "$QVIEW" "$mime"
+done
+echo "$(xdg-mime query default image/png) opens images."
 
 step "Setting zsh as the login shell"
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$(command -v zsh)" ]]; then

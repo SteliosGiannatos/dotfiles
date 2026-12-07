@@ -63,7 +63,7 @@ git clone https://github.com/SteliosGiannatos/dotfiles ~/dotfiles
 cd ~/dotfiles && ./install.sh
 ```
 
-It enables the COPR repos for Neovim nightly and Starship, installs the packages, links everything into `$HOME` with `stow`, refreshes the font cache, installs the tmux and Neovim plugins (Neovim at the versions in `lazy-lock.json`) and makes zsh your login shell. Run it again any time: it skips what's already done. zsh plugins install themselves the first time you open a shell.
+It enables the COPR repos for Neovim nightly and Starship, installs the packages, links everything into `$HOME` with `stow`, refreshes the font cache, installs the tmux and Neovim plugins (Neovim at the versions in `lazy-lock.json`), makes [qView](https://interversehq.com/qview/) the default image viewer for every image type it supports, and makes zsh your login shell. Run it again any time: it skips what's already done. zsh plugins install themselves the first time you open a shell.
 
 Ghostty is not installed by the script. Install it yourself.
 
