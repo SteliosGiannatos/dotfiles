@@ -12,7 +12,9 @@ fi
 case "${1:-}" in
     init)
         # npm init --yes --scope=mason
-        [[ -f package.json ]] || pnpm init >/dev/null
+        # not `pnpm init`: it pins devEngines.packageManager, so the next command
+        # downloads a newer pnpm, which can fail ("This: command not found")
+        [[ -f package.json ]] || printf '{"name":"mason-package","version":"1.0.0"}\n' >package.json
         ;;
     version)
         # npm version --json: Mason only reads the "npm" field
@@ -22,7 +24,10 @@ case "${1:-}" in
         shift
         # real links in node_modules/.bin (not wrapper scripts): Mason links those into
         # its own bin/ folder, and pnpm's wrappers break when run from somewhere else
-        exec pnpm add --config.prefer-symlinked-executables=true "$@"
+        # strict-dep-builds=false: dependency build scripts stay blocked, but a blocked
+        # one (core-js in eslint-lsp) no longer fails the whole install
+        exec pnpm add --config.prefer-symlinked-executables=true \
+            --config.strict-dep-builds=false "$@"
         ;;
     uninstall)
         shift

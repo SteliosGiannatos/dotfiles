@@ -19,8 +19,14 @@ sudo dnf install -y \
     zsh tmux neovim starship git stow curl unzip \
     fzf fd-find ripgrep bat zoxide \
     chafa kitty-kitten ImageMagick wl-clipboard \
-    nodejs make gcc \
+    make gcc \
     qview
+
+# Node: only if there is none. `nodejs` conflicts with an installed nodejsNN package,
+# and without weak dependencies it doesn't drag npm in.
+if ! command -v node >/dev/null; then
+    sudo dnf install -y --setopt=install_weak_deps=False nodejs
+fi
 
 # pnpm: Mason installs Node-based language servers with it (see .config/nvim/bin/mason-npm)
 if ! command -v pnpm >/dev/null; then
